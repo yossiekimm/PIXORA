@@ -19,3 +19,7 @@ Teknologi
 Tujuan
 
 Mengembangkan aplikasi kompresi gambar yang mudah digunakan, praktis, dan membantu menghemat kapasitas penyimpanan tanpa mengorbankan kualitas visual secara berlebihan.
+## Tim Pengembang
+* **Elsa Yosi Azzahra  1** – 2603154038
+* **Riski Aprilia Yuswandari  2** – 26031554159
+* **Fachri Musyafa3** – 26031554180
