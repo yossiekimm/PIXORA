@@ -26,7 +26,6 @@ SL_X1, SL_X2 = 430, 870   # rentang slider kualitas
 EXTS = (".jpg", ".jpeg", ".png", ".webp", ".bmp")
 FONT = "Segoe UI"
 
-RESIZES = [("Asli", 0), ("1920 px", 1920), ("1280 px", 1280), ("800 px", 800)]
 FORMATS = ["Asli", "JPEG", "WEBP", "PNG"]
 
 
@@ -164,9 +163,9 @@ class App(tk.Tk):
         self.image_thumb = None
         self.out_dir = ""
         self.q = 70
-        self.resize_i, self.fmt_i = 0, 0
         self.dragging = False
         self.page = ""
+        self.fmt_i = 0
         self.anim_job = self.spin_job = None
         self.msg_queue = queue.Queue()
         self.last_out = ""
@@ -316,11 +315,21 @@ class App(tk.Tk):
         self.draw_slider()
 
         self.chip_text = {}
-        for x1, x2, name in ((430, 640, "resize"), (660, 870, "fmt")):
-            tag = f"chip_{name}"
-            rrect(cv, x1, 486, x2, 518, 16, fill=SOFT, outline=PEACH, width=2, tags=tag)
-            self.chip_text[name] = cv.create_text((x1 + x2) / 2, 502, fill=BROWN, font=(FONT, 9, "bold"), tags=tag)
-            self.click(tag, self.cycle_resize if name == "resize" else self.cycle_fmt)
+
+        x1, x2 = 545, 755
+        name = "fmt"
+
+        tag = f"chip_{name}"
+        rrect(cv, x1, 486, x2, 518, 16, fill=SOFT, outline=PEACH, width=2, tags=tag)
+
+        self.chip_text[name] = cv.create_text(
+            (x1 + x2) / 2, 502,
+            fill=BROWN,
+            font=(FONT, 9, "bold"),
+            tags=tag
+        )
+
+        self.click(tag, self.cycle_fmt)
         self.update_chips()
 
     # ---- pilih gambar ----
@@ -495,14 +504,12 @@ class App(tk.Tk):
         if hasattr(self, "core"):
             self.core.on_level_change(self.q)
 
-    # ----- chip & folder -----
+   # ----- chip & folder -----
     def update_chips(self):
-        self.cv.itemconfig(self.chip_text["resize"], text=f"Ukuran: {RESIZES[self.resize_i][0]}")
-        self.cv.itemconfig(self.chip_text["fmt"], text=f"Format: {FORMATS[self.fmt_i]}")
-
-    def cycle_resize(self):
-        self.resize_i = (self.resize_i + 1) % len(RESIZES)
-        self.update_chips()
+        self.cv.itemconfig(
+            self.chip_text["fmt"],
+            text=f"Format: {FORMATS[self.fmt_i]}"
+        )
 
     def cycle_fmt(self):
         self.fmt_i = (self.fmt_i + 1) % len(FORMATS)
@@ -511,6 +518,7 @@ class App(tk.Tk):
             self.core.output_format = FORMATS[self.fmt_i]
 
         self.update_chips()
+
     def update_dir_label(self):
         txt = os.path.basename(self.out_dir.rstrip("/\\")) if self.out_dir else "Otomatis"
         self.cv.itemconfig(self.dir_lbl, text=txt[:18])
