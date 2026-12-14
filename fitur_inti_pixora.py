@@ -45,6 +45,7 @@ class CoreFeatures(FiturTambahan):
             return False
 
 #COMPRESS IMAGE
+    
     def compress_image(self):
         if self.original_image is None:
             return None
@@ -53,27 +54,39 @@ class CoreFeatures(FiturTambahan):
         output_format = self.output_format
         output = BytesIO()
 
+        # Mengatur format gambar
         if output_format == "Asli":
             output_format = self.image_format
+
+        # Mengubah Compression Level menjadi kualitas
+        quality = 100 - self.compression_level
 
         if output_format == "JPEG":
             if image.mode not in ("RGB", "L"):
                 image = image.convert("RGB")
 
-            image.save(output, format="JPEG",
-                    quality=self.compression_level, optimize=True)
+            image.save(output, format="JPEG", quality=quality, optimize=True)
 
         elif output_format == "WEBP":
-            image.save(output, format="WEBP",
-                    quality=self.compression_level, method=4)
+            image.save(output, format="WEBP",  quality=quality, method=4)
 
         elif output_format == "PNG":
-            image.save(output, format="PNG", optimize=True)
+            compress_level = round(self.compression_level * 9 / 100)
 
+            image.save(output, format="PNG", optimize=True, compress_level=compress_level)
+            
         self.compressed_data = output.getvalue()
         self.compressed_size = len(self.compressed_data)
 
+        # Memastikan ukuran hasil kompresi lebih kecil
+        if self.compressed_size >= self.original_size:
+            self.compressed_data = None
+            self.compressed_size = 0
+            messagebox.showwarning("Kompresi Gagal", "Ukuran gambar tidak dapat diperkecil. Coba format lain.")
+            return None
+
         return self.compressed_data
+
 
 #FITUR DOWNLOAD IMAGE
     def download_image(self, save_path):
